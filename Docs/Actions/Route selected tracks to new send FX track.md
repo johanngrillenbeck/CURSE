@@ -11,14 +11,26 @@ nav_order: 9
 | Spec'd                  | ✅               |
 | Implemented             | ✅               |
 
-Creates a new FX "bus" track and routes all currently selected tracks to it.
+Opens a ReaImGui window at the mouse cursor for creating a new Send-FX track or routing the selected tracks to an existing Send-FX track.
 
-- Prompts for the FX track name.
-- Prompts for placement: after the last selected track or at the end of the project.
-- Prompts whether to prefix the name with "FX" (checkbox, default ON).
-- Sets the FX track's channel count to the maximum channel count found among selected tracks.
-- Creates sends from each selected track to the FX track, sending all source channels.
+## Create a new Send-FX track
 
-## Notes on multichannel audio for script development
+- The track name is always prefixed with `FX ` (e.g. `Reverb` becomes `FX Reverb`).
+- New Send-FX tracks are colored yellow. The hex RGB color is configurable with the `FX_TRACK_COLOR` variable at the top of the script.
+- **Create next to selected track** inserts the new track directly to the left of (i.e. before) the leftmost selected track. Pressing Enter in the name field triggers this default button.
+- **Create next to busses** inserts the new track directly to the right of the rightmost track prefixed with `B` (Bus) or `FX` (Send-FX). If neither exists, the track is appended at the end of the project.
+- The new track's channel count is set to the maximum channel count found among the selected tracks.
+- The new FX track is routed in parallel to the same destination as the selected tracks:
+  - If the selected tracks are routed to a Bus track, the FX track is routed to that same Bus track (with its Master/Parent send disabled).
+  - If the selected tracks are routed to Master/Parent, the FX track uses its Master/Parent send.
+  - If a selected track has multiple Bus destinations, or both a Bus send and a Master/Parent send, the script aborts and reports the conflict. If selected tracks resolve to different destinations, the script also aborts.
 
-Reaper send channel mapping can be set with the `B_MUTE`, `I_SRCCHAN`, and `I_DSTCHAN` fields. For multichannel, set `I_SRCCHAN = -1` to send all channels (Reaper uses -1 for automatic/all). Alternatively, set the destination track to the appropriate number of channels and leave the default mapping.
+## Route to an existing Send-FX track
+
+- Lists all existing tracks with the `FX` prefix.
+- Routes all selected tracks to the selected Send-FX track.
+- If the existing Send-FX track has fewer channels than required, its channel count is expanded.
+
+## Channel behavior
+
+All source channels are sent in stereo pairs. For example, a six-channel track is routed as `1/2 -> 1/2`, `3/4 -> 3/4`, and `5/6 -> 5/6`.
