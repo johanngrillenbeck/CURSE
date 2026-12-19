@@ -27,7 +27,7 @@ Opens a ReaImGui window at the mouse cursor for creating a new Send-FX track or 
 
 ## Route to an existing Send-FX track
 
-- Lists all existing tracks with the `FX` prefix.
+- Lists all existing tracks with the `FX` prefix, displaying their names without the `FX ` prefix.
 - Routes all selected tracks to the selected Send-FX track.
 - If the existing Send-FX track has fewer channels than required, its channel count is expanded.
 

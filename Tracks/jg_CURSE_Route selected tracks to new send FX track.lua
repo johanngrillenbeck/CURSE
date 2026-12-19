@@ -1,5 +1,5 @@
 -- @description Route selected tracks to Send-FX track
--- @version 0.3
+-- @version 0.3.1
 -- @author Johann Grillenbeck
 -- @about
 --   # Route selected tracks to Send-FX track
@@ -25,6 +25,7 @@
 --   Always prefix new FX tracks with "FX " and color them yellow (configurable)
 --   Place new FX tracks left of selection or right of rightmost Bus/FX track
 --   Route new FX tracks in parallel to the selected tracks' Bus or Master/Parent
+--   Display existing Send-FX tracks without the redundant "FX " prefix in the list
 
 local r = reaper
 
@@ -78,6 +79,15 @@ local function has_prefix(name, prefix)
   return name == prefix or name:sub(1, #prefix + 1) == (prefix .. " ")
 end
 
+-- Display "FX Reverb" as "Reverb" in the existing-track list.
+local function strip_prefix(name, prefix)
+  if name:sub(1, #prefix + 1) == (prefix .. " ") then
+    local stripped = name:sub(#prefix + 2)
+    if stripped ~= "" then return stripped end
+  end
+  return name
+end
+
 local function get_fx_tracks()
   local fx_tracks = {}
   for i = 0, r.CountTracks(0) - 1 do
@@ -87,6 +97,7 @@ local function get_fx_tracks()
       fx_tracks[#fx_tracks + 1] = {
         track = track,
         name = name,
+        display_name = strip_prefix(name, FX_PREFIX),
         number = i + 1,
       }
     end
@@ -372,7 +383,7 @@ local function main()
         for _, entry in ipairs(fx_tracks) do
           r.ImGui_PushID(ctx, entry.number)
           local selected = selected_fx_track == entry.track
-          local clicked = r.ImGui_Selectable(ctx, entry.name, selected, 0, row_width)
+          local clicked = r.ImGui_Selectable(ctx, entry.display_name, selected, 0, row_width)
           if clicked then
             selected_fx_track = entry.track
             status_error = nil

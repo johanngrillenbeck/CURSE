@@ -11,15 +11,22 @@ nav_order: 8
 | Spec'd                  | ✅               |
 | Implemented             | ✅               |
 
-Creates a new Bus track and routes all currently selected tracks to it via sends.
+Opens a ReaImGui window at the mouse cursor for creating a new Bus track or routing the selected tracks to an existing Bus track.
 
-- Disables the selected tracks' Master/Parent send so audio flows through the Bus to Master.
-- Prompts for the Bus track name.
-- Prompts for placement: after the last selected track or at the end of the project.
-- Prompts whether to prefix the name with "B" (checkbox, default ON).
-- Sets the Bus track's channel count to the maximum channel count found among selected tracks.
-- Creates sends from each selected track to the Bus track, sending all source channels.
+## Create a new Bus track
 
-## Notes on multichannel audio for script development
+- The track name is always prefixed with `B ` (e.g. `Drums` becomes `B Drums`).
+- **Create Bus Track** (or pressing Enter in the name field) inserts the new track directly to the right of the rightmost track prefixed with `B`. If no Bus track exists, the new track is appended at the end of the project.
+- The Bus track uses the configured Bus color.
+- The Bus track's channel count is always set to the master track's channel count.
+- The selected tracks get sends to the Bus track with all source channels in stereo pairs (`1/2 -> 1/2`, `3/4 -> 3/4`, `5/6 -> 5/6`, etc.). Their Master/Parent sends are disabled so audio flows through the Bus.
 
-Reaper send channel mapping can be set with the `B_MUTE`, `I_SRCCHAN`, and `I_DSTCHAN` fields. For multichannel, set `I_SRCCHAN = -1` to send all channels (Reaper uses -1 for automatic/all). Alternatively, set the destination track to the appropriate number of channels and leave the default mapping.
+## Route to an existing Bus track
+
+- Lists all existing tracks with the `B` prefix, displaying their names without the `B ` prefix.
+- Routes all selected tracks to the selected Bus track the same way as above.
+- The existing Bus track's channel count is set to match the master track's channel count.
+
+## Channel behavior
+
+All source channels are sent in stereo pairs. For example, a six-channel track is routed as `1/2 -> 1/2`, `3/4 -> 3/4`, and `5/6 -> 5/6`.
